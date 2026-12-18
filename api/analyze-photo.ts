@@ -206,7 +206,7 @@ export default async function handler(req: Req, res: Res) {
     const p = await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role,restaurant_id`, { headers: sbHeaders(serviceKey) });
     const rows = (await p.json()) as { role?: string; restaurant_id?: string | null }[];
     const profile = Array.isArray(rows) ? rows[0] : undefined;
-    if (!profile || profile.role !== "restaurant" || !profile.restaurant_id) {
+    if (!profile || (profile.role !== "restaurant" && profile.role !== "venue") || !profile.restaurant_id) {
       return fail(res, 403, "forbidden", "Only a restaurant account with a venue can analyse photos.");
     }
     restaurantId = profile.restaurant_id;

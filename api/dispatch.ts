@@ -6,6 +6,7 @@
  *   { action: "progress", jobId, step: "picked_up" | "delivered" }
  *   { action: "review",   batchId, decision: "approve" | "decline", note? }   a coordinator settles an escalated batch
  *   { action: "fridge_stock", fridgeId, portions, reason: "taken" | "expired" }   a fridge host records food taken or removed
+ *   { action: "proposal_options", proposalId }              a restaurant (or coordinator) asks which fridges and volunteers could take a surplus proposal
  *   { action: "tick" }                                      housekeeping: expire offers, simulate demo volunteers, retry matching
  *   { action: "demo_volunteers" | "demo_set_volunteer" | "demo_fridges" | "demo_set_fridge" }   demo accounts only: choose whom to play
 
@@ -497,6 +498,39 @@ export async function recordFridgeStock(ctx: Ctx, fridgeId: string, portions: nu
   return { ok: true, stock: Number(updated.current_stock), removed };
 }
 
+// ---------------------------------------------------------------- collection options for a surplus proposal
+const shortName = (full: string) => {
+  const parts = String(full ?? "").trim().split(/\s+/);
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0] ?? "";
+};
+
+/** Which fridges and volunteers could take a proposed donation right now. Nothing is reserved or offered. */
+export async function proposalOptions(ctx: Ctx, proposal: any, restaurant: any) {
+  const batch = { est_portions: proposal.total_portions, safe_until: proposal.safe_until, pickup_until: null };
+  const fridges = await ctx.db.get("fridges?status=eq.active&select=*");
+  const ranked: FridgeChoice[] = [];
+  for (const f of fridges) {
+    const c = chooseFridge(batch, restaurant, [f], ctx.rules, ctx.now);
+    if (c) ranked.push(c);
+  }
+  ranked.sort((a, b) => a.score - b.score || String(a.fridge.code).localeCompare(String(b.fridge.code)));
+  const open = await ctx.db.get(`jobs?status=in.(${OPEN_JOB.join(",")})&is_sample=eq.false&select=volunteer_id`);
+  const busy = new Set<string>(open.map((j) => j.volunteer_id));
+  const vols = await ctx.db.get("volunteers?status=eq.available&select=*");
+  const best = ranked[0];
+  const people = best ? rankVolunteers(batch, restaurant, best.fridge, vols, busy, new Set<string>(), ctx.now) : [];
+  return {
+    fridgeCount: ranked.length,
+    volunteerCount: people.length,
+    fridges: ranked.slice(0, 3).map((c) => ({
+      id: c.fridge.id, code: c.fridge.code, name: c.fridge.name, area: c.fridge.area,
+      distanceKm: c.distanceKm, room: c.fridge.capacity_portions - c.fridge.current_stock - (c.fridge.reserved_portions ?? 0),
+    })),
+    volunteers: people.slice(0, 3).map((v) => ({ name: shortName(v.volunteer.full_name), transport: v.volunteer.transport, etaMin: v.etaMin, pickupKm: v.pickupKm })),
+    computedAt: ctx.now.toISOString(),
+  };
+}
+
 // ---------------------------------------------------------------- housekeeping
 export type TickSummary = { timedOut: number; simulated: number; matched: number; offered: number; expired: number };
 
@@ -713,8 +747,22 @@ export default async function handler(req: Req, res: Res) {
       if (!uuid.test(batchId)) return fail(res, 400, "bad_request", "Send a valid batchId.");
       const batch = (await db.get(`batches?id=eq.${batchId}&select=id,restaurant_id`))[0];
       const isCoordinator = profile.role === "coordinator";
-      if (!batch || (!isCoordinator && !(profile.role === "restaurant" && profile.restaurant_id === batch.restaurant_id))) return fail(res, 404, "not_found", "Batch not found.");
+      if (!batch || (!isCoordinator && !((profile.role === "restaurant" || profile.role === "venue") && profile.restaurant_id === batch.restaurant_id))) return fail(res, 404, "not_found", "Batch not found.");
       return reply({ ok: true, ...(await matchAndDispatch(ctx, batchId)) });
+    }
+
+    if (action === "proposal_options") {
+      const proposalId = String(body.proposalId ?? "");
+      if (!uuid.test(proposalId)) return fail(res, 400, "bad_request", "Send a valid proposalId.");
+      const proposal = (await db.get(`surplus_proposals?id=eq.${proposalId}&select=*`))[0];
+      const isCoordinator = profile.role === "coordinator";
+      if (!proposal || (!isCoordinator && !(profile.role === "venue" && profile.restaurant_id === proposal.restaurant_id))) return fail(res, 404, "not_found", "Proposal not found.");
+      if (proposal.status !== "pending") return fail(res, 409, "wrong_state", "This proposal has already been decided.");
+      const restaurant = (await db.get(`restaurants?id=eq.${proposal.restaurant_id}&select=*`))[0];
+      if (!restaurant) return fail(res, 404, "not_found", "Restaurant not found.");
+      const options = await proposalOptions(ctx, proposal, restaurant);
+      await db.patch(`surplus_proposals?id=eq.${proposalId}`, { options });
+      return reply({ ok: true, options });
     }
 
     if (action === "demo_refresh" || action === "demo_reset") {
@@ -785,7 +833,7 @@ export default async function handler(req: Req, res: Res) {
   } catch (err) {
     console.error("dispatch: failed", err);
     const msg = err instanceof Error ? err.message : "error";
-    const setup = /reserved_portions|expires_at|column .* does not exist|uniq_open_job|reset_demo_tests|refresh_demo_data|Could not find the function/i.test(msg);
+    const setup = /reserved_portions|expires_at|column .* does not exist|uniq_open_job|reset_demo_tests|refresh_demo_data|surplus_proposals|Could not find the function/i.test(msg);
     if (setup) return fail(res, 502, "setup", "The database is missing a setup step. Run supabase/12_dispatch.sql, 13_demo_fixes.sql and 14_demo_mode.sql.");
     if (err instanceof DbError && err.status === 404) return fail(res, 404, "not_found", err.message);
     return fail(res, 502, "upstream", "The dispatcher could not finish.");

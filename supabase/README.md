@@ -83,3 +83,9 @@ Before a real launch, switch the demo helpers off:
 
 ## Step 12: scheduler
 `15_scheduler.sql` needs two edits before you run it (your website address and your scheduler secret). It asks Supabase to call the website every 2 minutes so the agent keeps working when nobody has the app open. Stop it with `select cron.unschedule('barakat-tick');`. Full steps are in `docs/DEPLOYMENT_CHECKLIST.md`.
+
+## Step 14: Donor and Restaurant accounts, connected data
+Run these two files, **in this order and as two separate runs**:
+1. `16_roles.sql` (alone): adds the new account type and the "individual" venue type. Postgres only lets a new value be used after the run that adds it has finished.
+2. `17_connect.sql`: lets the new account sign up and submit, adds the connection, upload and proposal tables, and creates the demo account `venue.demo@barakat.test` (password `BarakatDemo#2026`, linked to Skyline Grand Hotel). Safe to run more than once.
+No new keys are needed. (The optional `GEMINI_API_KEY` is also used to name dishes the agent does not recognise.)

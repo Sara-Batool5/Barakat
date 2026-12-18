@@ -67,6 +67,7 @@ export default async function handler(req: Req, res: Res) {
   await probe("db_dispatch", "fridges?select=reserved_portions&limit=1");
   await probe("db_review_flag", "batches?select=review_requested&limit=1");
   await probe("db_vision", "vision_analyses?select=id&limit=1");
+  await probe("db_connect", "surplus_proposals?select=id&limit=1");
 
   try {
     const r = await fetch(`${url}/storage/v1/bucket/surplus-photos`, { headers });

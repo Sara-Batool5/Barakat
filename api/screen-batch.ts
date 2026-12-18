@@ -189,7 +189,7 @@ export default async function handler(req: Req, res: Res) {
     return fail(res, 502, "upstream", "Could not reach the database.");
   }
   const isCoordinator = profile?.role === "coordinator";
-  if (!profile || (!isCoordinator && !(profile.role === "restaurant" && profile.restaurant_id))) {
+  if (!profile || (!isCoordinator && !((profile.role === "restaurant" || profile.role === "venue") && profile.restaurant_id))) {
     return fail(res, 403, "forbidden", "Only the restaurant that submitted the batch, or a coordinator, can run the safety check.");
   }
 

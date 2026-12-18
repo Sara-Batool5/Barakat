@@ -1,7 +1,67 @@
-# BARAKAT: Step 12 (deployment and testing), version 0.12.0
+# BARAKAT: Step 14 (Donor and Restaurant accounts, connect your data), version 0.14.0
 
-React + Vite + TypeScript + Tailwind CSS + Framer Motion + Supabase + Leaflet + Vercel functions (Gemini for photos). English and Arabic (right-to-left).
-This zip contains everything from Step 1 to Step 12.
+React + Vite + TypeScript + Tailwind CSS + Framer Motion + Supabase + Leaflet + Vercel functions (Gemini). English and Arabic (right-to-left).
+This zip contains everything from Step 1 to Step 14. Nothing in the existing app was removed, and the existing photo flow works as before.
+
+## What is new
+- **Two account names.** The original account is now called **Donor**: anyone (a restaurant, a business or a person at home) can share surplus food with a photo, exactly as before. The new account is called **Restaurant**.
+- **Connect your data** (Restaurant account). A restaurant or hotel connects its kitchen numbers by uploading a CSV file, by a live feed from its own system (an API key), or with simulated data for demonstrations. Closing time and the smallest donation are set on the page.
+- **The agent finds the surplus by itself.** It reads the numbers, works out which food is likely to be left over before closing, checks it can still be rescued safely (never red-tier food, at least 90 minutes of safe time left), and writes a **proposal**. Unknown dish names are labelled by Gemini when a key is set. Every item shows why it was proposed or skipped.
+- **A person approves** (human in the loop). On **Surplus proposals** a member of staff sees the proposal, the fridges and volunteers that could collect it (a preview, nothing is reserved), changes portions, enters the storage temperature, marks allergens and confirms they checked the food. Only then does the existing rescue run: safety check, fridge match, volunteer offer, delivery, impact.
+- The Restaurant account can also still send a photo, and it has My batches and Impact like the Donor account.
+- A new demo account on the sign-in page: **Restaurant demo** (a hotel). The **Donor demo** is the old restaurant demo.
+- See `docs/CONNECT_GUIDE.md` for the file format, the API key and exactly how the agent decides.
+
+## Update the website (no local software)
+1. Upload the contents of this folder to GitHub (**Add file > Upload files**), replacing existing files. If GitHub complains about too many files, upload in two batches (`api`, `public`, `supabase` first).
+2. In the Supabase SQL Editor run **`supabase/16_roles.sql` first, on its own**, and when it finishes run **`supabase/17_connect.sql`**.
+3. No new keys. Redeploy on Vercel if it does not redeploy itself.
+4. Sign in as the Coordinator and open **System check**: the new line "Connect-your-data tables are ready" should be green.
+
+## Try it
+1. Sign in as the **Restaurant demo**. Home shows "Let the agent find your surplus".
+2. **Connect data** > **Simulate kitchen data**. The agent reports how many portions it found.
+3. **Surplus proposals**: read why each item was proposed, open "items not proposed" to see the skipped ones and their reasons, look at the collection options, tick the confirmation and press **Approve**. The result shows the safety check and the fridge match.
+4. Sign in as the **Volunteer demo** and accept the offer, as before.
+5. Try **Upload a file** with the sample file (download it on the same page).
+6. Sign in as the **Donor demo** to see that the photo flow works as before.
+
+## Notes
+- The estimate of surplus is a forecast from the numbers it is given, not a guarantee, and a person approves every donation.
+- There is no ready-made link to a specific till system; the file and the API key work with anything that can export or send the numbers.
+- All records are fictional sample data.
+
+---
+
+# Earlier versions (Step 13 and before)
+
+## What is new in Step 13 (in the app)
+- **Evidence page** (coordinator menu): the numbers the championship guide asks for (accuracy, time per task, cost per task, human input), worked out from **real** test rescues only (sample data is excluded). It shows the sample size behind each number, and a **Copy numbers for the slides** button gives you text to paste into slide 7. No new SQL: the server reads the data with the existing service key.
+  - Completed rescues: delivered out of the batches the safety gate let through.
+  - Needed a person: batches that were escalated or decided by a coordinator.
+  - Median time to match a fridge, and to delivery (demo volunteers move faster than real ones; say so).
+  - Photo reading kept as read: how many of the items the AI read kept their category after the restaurant's edits, with the average confidence.
+  - AI cost per task: readings per task times a price you can change (default is about $0.0013 a photo, an estimate).
+- **QR code card for judges** (coordinator home): your website link and a QR code with a Download button. Paste it on the closing slide.
+- The two `api` functions `evidence` and `health` are self-contained and coordinator-only.
+
+## Update the website (no local software)
+1. Upload the contents of this folder to GitHub (**Add file > Upload files**), replacing existing files. If GitHub complains about too many files, upload in two batches (`api`, `public`, `supabase` first). Vercel installs the new QR library (`qrcode`) by itself.
+2. No new SQL and no new keys. Redeploy on Vercel if it does not redeploy itself.
+
+## Collect your real evidence before you finish the deck
+1. Submit 15 to 20 rescues as the restaurant demo, at least 8 with your own food photos (the demo dish shortcuts attach a picture of an illustration, so they do not test the photo reading). Include a few the rules should reject.
+2. Accept and deliver most of them as the volunteer demo; decline or ignore a few; send one or two to the review queue.
+3. Open **Evidence**, press **Copy numbers for the slides**, and fill the orange fields on slide 7 of the deck. State how many tests you ran.
+4. Do not use **Clear my test batches** until you have copied the numbers.
+
+## Notes
+- All records are fictional sample data. Do not present sample-data totals as real-world results.
+- See `docs/SOURCES_AND_CLAIMS.md` for what is sourced and what is our own rule.
+
+---
+
+# Earlier versions (Step 12 and before)
 
 ## What is new in Step 12
 - **Scheduler**: the agent now keeps working when nobody has the website open (offers lapse and move on, retries happen, batches expire). It also keeps the free Supabase project from going idle. Set up with `supabase/15_scheduler.sql` (two small edits) and a `CRON_SECRET` key in Vercel.
