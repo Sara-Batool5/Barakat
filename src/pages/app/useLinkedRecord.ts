@@ -22,13 +22,13 @@ export function useLinkedRecord(user: User): Linked | null | undefined {
     }
     if (user.mode === "local" || !supabase) {
       const rec = localRecords[user.role];
-      const label = user.role === "restaurant" ? O.yourVenue : user.role === "volunteer" ? O.yourProfile : O.yourFridge;
+      const label = user.role === "restaurant" || user.role === "venue" ? O.yourVenue : user.role === "volunteer" ? O.yourProfile : O.yourFridge;
       done({ label, title: rec.title, subtitle: rec.subtitle });
       return () => { alive = false; };
     }
 
     setLinked(undefined);
-    if (user.role === "restaurant" && user.restaurantId) {
+    if ((user.role === "restaurant" || user.role === "venue") && user.restaurantId) {
       supabase
         .from("restaurants")
         .select("name,area,cuisine,esg_points")

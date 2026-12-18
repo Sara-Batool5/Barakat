@@ -4,6 +4,7 @@ import { useLang } from "../../i18n/LanguageContext";
 import { DemoFridgePicker, DemoVolunteerPicker } from "../../components/DemoPickers";
 import { IncomingDeliveries } from "../../components/IncomingDeliveries";
 import { DemoControls } from "../../components/DemoControls";
+import { ShareQr } from "../../components/ShareQr";
 import { useDemoMode } from "../../data/useDemoMode";
 import { Dashboard } from "../Dashboard";
 import { useLinkedRecord } from "./useLinkedRecord";
@@ -45,7 +46,20 @@ function OverviewBody() {
         </div>
       )}
 
-      {role === "restaurant" && (
+      {role === "venue" && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[14px] border-[1.5px] border-primary bg-primary-light/40 p-5">
+          <div>
+            <p className="text-[15px] font-bold tracking-[-0.01em]">{t.app.overview.connectCta.title}</p>
+            <p className="mt-1 max-w-[560px] text-[13px] font-light leading-[1.7] text-muted-foreground">{t.app.overview.connectCta.text}</p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link to="/app/connect" className="rounded-lg bg-primary px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-primary-dark">{t.app.overview.connectCta.connect}</Link>
+            <Link to="/app/proposals" className="rounded-lg border border-primary px-5 py-2.5 text-[13px] font-semibold text-primary transition-colors hover:bg-primary-light">{t.app.overview.connectCta.proposals}</Link>
+          </div>
+        </div>
+      )}
+
+      {(role === "restaurant" || role === "venue") && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[14px] border-[1.5px] border-primary bg-white p-5">
           <div>
             <p className="text-[15px] font-bold tracking-[-0.01em]">{t.app.overview.submitCta.title}</p>
@@ -80,6 +94,7 @@ function OverviewBody() {
       )}
 
       {role === "coordinator" && <DemoControls />}
+      {role === "coordinator" && <ShareQr />}
 
       {role === "volunteer" && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[14px] border-[1.5px] border-primary bg-white p-5">

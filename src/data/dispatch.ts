@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 
 export type DispatchFail =
   | "local" | "unavailable" | "not_configured" | "unauthorized" | "forbidden" | "not_found"
-  | "wrong_state" | "expired" | "setup" | "upstream" | "network";
+  | "wrong_state" | "expired" | "setup" | "upstream" | "network" | "bad_request" | "attest_required" | "temp_required" | "too_fast";
 
 export type MatchData = {
   stage: "matched" | "no_fridge" | "already" | "not_listed";
@@ -35,7 +35,7 @@ export async function post<T>(body: Record<string, unknown>, path = "/api/dispat
   setServerNow((json as { serverNow?: unknown } | null)?.serverNow);
   if (res.ok && json?.ok) return { ok: true, data: json as unknown as T };
   if (!json && res.status >= 400 && res.status < 500) return { ok: false, code: "unavailable" };
-  const known: DispatchFail[] = ["not_configured", "unauthorized", "forbidden", "not_found", "wrong_state", "expired", "setup", "upstream"];
+  const known: DispatchFail[] = ["not_configured", "unauthorized", "forbidden", "not_found", "wrong_state", "expired", "setup", "upstream", "bad_request", "attest_required", "temp_required", "too_fast"];
   const code = known.find((k) => k === json?.code);
   return { ok: false, code: code ?? "upstream" };
 }

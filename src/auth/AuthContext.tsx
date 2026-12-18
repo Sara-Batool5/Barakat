@@ -2,8 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { supabase } from "../lib/supabase";
 import { DEMO_PASSWORD, demoEmails, localRecords } from "./demoAccounts";
 
-export type Role = "restaurant" | "volunteer" | "coordinator" | "fridge_host";
-export const SELF_SERVICE_ROLES: Role[] = ["restaurant", "volunteer", "fridge_host"];
+export type Role = "restaurant" | "venue" | "volunteer" | "coordinator" | "fridge_host";
+export const SELF_SERVICE_ROLES: Role[] = ["restaurant", "venue", "volunteer", "fridge_host"];
 
 export type User = {
   id: string;
@@ -35,7 +35,7 @@ const AuthContext = createContext<AuthValue | null>(null);
 const LOCAL_KEY = "barakat-user";
 const MODE: "supabase" | "local" = supabase ? "supabase" : "local";
 
-const ROLES: Role[] = ["restaurant", "volunteer", "coordinator", "fridge_host"];
+const ROLES: Role[] = ["restaurant", "venue", "volunteer", "coordinator", "fridge_host"];
 const isRole = (v: unknown): v is Role => typeof v === "string" && (ROLES as string[]).includes(v);
 
 /** Turns a Supabase error message into a short code the UI can translate. */
@@ -91,7 +91,7 @@ async function loadProfile(authUser: { id: string; email?: string | null }): Pro
   const volunteerId = data?.volunteer_id ?? null;
   const fridgeId = data?.fridge_id ?? null;
   const needsOnboarding =
-    (role === "restaurant" && !restaurantId) || (role === "volunteer" && !volunteerId) || (role === "fridge_host" && !fridgeId);
+    ((role === "restaurant" || role === "venue") && !restaurantId) || (role === "volunteer" && !volunteerId) || (role === "fridge_host" && !fridgeId);
 
   return {
     id: authUser.id,

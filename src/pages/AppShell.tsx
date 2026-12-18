@@ -1,6 +1,6 @@
 import { Suspense, useEffect } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Activity as ActivityIcon, HeartPulse, Camera, ClipboardList, FileText, LayoutDashboard, LogOut, MapPin, ShieldCheck, Snowflake, Truck, type LucideIcon } from "lucide-react";
+import { Activity as ActivityIcon, FlaskConical, HeartPulse, ListChecks, Plug, Camera, ClipboardList, FileText, LayoutDashboard, LogOut, MapPin, ShieldCheck, Snowflake, Truck, type LucideIcon } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { NAV, type NavKey } from "../auth/roles";
 import { PageSkeleton } from "../components/Skeleton";
@@ -17,6 +17,9 @@ const navIcons: Record<NavKey, LucideIcon> = {
   review: ShieldCheck,
   activity: ActivityIcon,
   health: HeartPulse,
+  connect: Plug,
+  proposals: ListChecks,
+  evidence: FlaskConical,
   map: MapPin,
   impact: FileText,
   myFridge: Snowflake,

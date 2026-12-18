@@ -17,6 +17,7 @@ export default function Onboarding() {
   const { t, lang } = useLang();
   const O = t.onboarding;
   const { user, refreshProfile, signOut } = useAuth();
+  const isVenue = user?.role === "restaurant" || user?.role === "venue";
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +51,7 @@ export default function Onboarding() {
     setError(null);
     setBusy(true);
     try {
-      if (user.role === "restaurant") {
+      if (isVenue) {
         if (!venueName.trim() || !venueType || !area) throw new Error("required");
         const { lat, lng } = AREAS[area];
         const { data, error: insertError } = await supabase
@@ -114,10 +115,10 @@ export default function Onboarding() {
         )}
 
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4" noValidate>
-          {user.role === "restaurant" && (
+          {isVenue && (
             <>
               <div>
-                <label htmlFor="venueName" className={labelClass}>{O.venueName}</label>
+                <label htmlFor="venueName" className={labelClass}>{user.role === "venue" ? O.venueName : O.donorName}</label>
                 <input id="venueName" className={inputClass} value={venueName} onChange={(e) => setVenueName(e.target.value)} />
               </div>
               <div>
@@ -132,7 +133,7 @@ export default function Onboarding() {
             </>
           )}
 
-          {(user.role === "restaurant" || user.role === "volunteer") && (
+          {(isVenue || user.role === "volunteer") && (
             <div>
               <label htmlFor="area" className={labelClass}>{O.area}</label>
               <select id="area" className={inputClass} value={area} onChange={(e) => setArea(e.target.value)}>

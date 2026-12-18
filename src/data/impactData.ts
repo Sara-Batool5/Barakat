@@ -40,7 +40,7 @@ async function fromSample(user: User): Promise<ImpactData> {
   const mod = await import("./seed/seed.json");
   const seed = (mod.default ?? mod) as unknown as Seed;
   const shift = Date.now() - new Date(seed.anchor).getTime();
-  const mine = user.role === "restaurant" ? seed.restaurants.find((r) => r.name === "Zaytoun Mezze Bar") : null;
+  const mine = (user.role === "restaurant" || user.role === "venue") ? seed.restaurants.find((r) => r.name === "Zaytoun Mezze Bar") : null;
   const rows: ImpactRow[] = seed.batches
     .filter((b) => b.impact && (!mine || b.restaurantId === mine.id))
     .map((b) => {

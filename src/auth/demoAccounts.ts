@@ -8,6 +8,7 @@ export const DEMO_PASSWORD = "BarakatDemo#2026";
 
 export const demoEmails: Record<Role, string> = {
   restaurant: "restaurant.demo@barakat.test",
+  venue: "venue.demo@barakat.test",
   volunteer: "volunteer.demo@barakat.test",
   fridge_host: "host.demo@barakat.test",
   coordinator: "coordinator.demo@barakat.test",
@@ -15,7 +16,8 @@ export const demoEmails: Record<Role, string> = {
 
 /** What the role banner shows when Supabase is not connected (local demo mode). */
 export const localRecords: Record<Role, { name: string; title: string; subtitle: string }> = {
-  restaurant: { name: "Demo Restaurant", title: "Zaytoun Mezze Bar", subtitle: "Business Bay · Mezze" },
+  restaurant: { name: "Demo Donor", title: "Zaytoun Mezze Bar", subtitle: "Business Bay · Mezze" },
+  venue: { name: "Demo Restaurant", title: "Skyline Grand Hotel", subtitle: "Downtown Dubai · Hotel" },
   volunteer: { name: "Demo Volunteer", title: "Bilal Sharma", subtitle: "Business Bay · Van" },
   fridge_host: { name: "Demo Fridge Host", title: "FR-014 Downtown Dubai Mall Entrance", subtitle: "Downtown Dubai · 29/97" },
   coordinator: { name: "Demo Coordinator", title: "", subtitle: "" },

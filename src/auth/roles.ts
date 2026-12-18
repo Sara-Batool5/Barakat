@@ -1,12 +1,20 @@
 import type { Role } from "./AuthContext";
 
-export type NavKey = "dashboard" | "newSurplus" | "myBatches" | "jobs" | "review" | "activity" | "health" | "map" | "impact" | "myFridge";
+export type NavKey = "dashboard" | "newSurplus" | "myBatches" | "jobs" | "connect" | "proposals" | "review" | "activity" | "health" | "evidence" | "map" | "impact" | "myFridge";
 export type NavItem = { key: NavKey; to: string };
 
 /** Sidebar items per role. The first item is always the overview. */
 export const NAV: Record<Role, NavItem[]> = {
   restaurant: [
     { key: "dashboard", to: "/app" },
+    { key: "newSurplus", to: "/app/new" },
+    { key: "myBatches", to: "/app/batches" },
+    { key: "impact", to: "/app/impact" },
+  ],
+  venue: [
+    { key: "dashboard", to: "/app" },
+    { key: "connect", to: "/app/connect" },
+    { key: "proposals", to: "/app/proposals" },
     { key: "newSurplus", to: "/app/new" },
     { key: "myBatches", to: "/app/batches" },
     { key: "impact", to: "/app/impact" },
@@ -26,6 +34,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { key: "review", to: "/app/review" },
     { key: "activity", to: "/app/activity" },
     { key: "health", to: "/app/health" },
+    { key: "evidence", to: "/app/evidence" },
     { key: "map", to: "/app/map" },
     { key: "impact", to: "/app/impact" },
   ],

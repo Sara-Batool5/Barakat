@@ -18,6 +18,9 @@ const Impact = lazy(() => import("./pages/app/Impact"));
 const MyFridge = lazy(() => import("./pages/app/MyFridge"));
 const LiveMap = lazy(() => import("./pages/app/LiveMap"));
 const Health = lazy(() => import("./pages/app/Health"));
+const Evidence = lazy(() => import("./pages/app/Evidence"));
+const ConnectData = lazy(() => import("./pages/app/ConnectData"));
+const Proposals = lazy(() => import("./pages/app/Proposals"));
 
 function FullPageMessage() {
   const { t } = useLang();
@@ -75,14 +78,17 @@ export default function App() {
           }
         >
           <Route index element={<Overview />} />
-          <Route path="new" element={<RoleOnly roles={["restaurant"]}><NewSurplus /></RoleOnly>} />
-          <Route path="batches" element={<RoleOnly roles={["restaurant"]}><MyBatches /></RoleOnly>} />
+          <Route path="connect" element={<RoleOnly roles={["venue"]}><ConnectData /></RoleOnly>} />
+          <Route path="proposals" element={<RoleOnly roles={["venue"]}><Proposals /></RoleOnly>} />
+          <Route path="new" element={<RoleOnly roles={["restaurant", "venue"]}><NewSurplus /></RoleOnly>} />
+          <Route path="batches" element={<RoleOnly roles={["restaurant", "venue"]}><MyBatches /></RoleOnly>} />
           <Route path="jobs" element={<RoleOnly roles={["volunteer"]}><Jobs /></RoleOnly>} />
           <Route path="review" element={<RoleOnly roles={["coordinator"]}><ReviewQueue /></RoleOnly>} />
           <Route path="activity" element={<RoleOnly roles={["coordinator"]}><Activity /></RoleOnly>} />
           <Route path="health" element={<RoleOnly roles={["coordinator"]}><Health /></RoleOnly>} />
+          <Route path="evidence" element={<RoleOnly roles={["coordinator"]}><Evidence /></RoleOnly>} />
           <Route path="map" element={<RoleOnly roles={["volunteer", "coordinator", "fridge_host"]}><LiveMap /></RoleOnly>} />
-          <Route path="impact" element={<RoleOnly roles={["restaurant", "coordinator"]}><Impact /></RoleOnly>} />
+          <Route path="impact" element={<RoleOnly roles={["restaurant", "venue", "coordinator"]}><Impact /></RoleOnly>} />
           <Route path="fridge" element={<RoleOnly roles={["fridge_host"]}><MyFridge /></RoleOnly>} />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Route>

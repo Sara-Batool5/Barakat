@@ -1,18 +1,19 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { ArrowLeft, Check, ShieldCheck, Snowflake, Store, Truck, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Check, HeartHandshake, ShieldCheck, Snowflake, Store, Truck, type LucideIcon } from "lucide-react";
 import { SELF_SERVICE_ROLES, useAuth, type Result, type Role } from "../auth/AuthContext";
 import { Logo } from "../components/Logo";
 import { LanguageToggle } from "../components/LanguageToggle";
 import { useLang } from "../i18n/LanguageContext";
 
 const roleIcons: Record<Role, LucideIcon> = {
-  restaurant: Store,
+  restaurant: HeartHandshake,
+  venue: Store,
   volunteer: Truck,
   fridge_host: Snowflake,
   coordinator: ShieldCheck,
 };
-const demoRoles: Role[] = ["restaurant", "volunteer", "fridge_host", "coordinator"];
+const demoRoles: Role[] = ["restaurant", "venue", "volunteer", "fridge_host", "coordinator"];
 
 const inputClass =
   "w-full rounded-lg border-[1.5px] border-border bg-white px-4 py-3 text-[14px] text-foreground placeholder:text-subtle focus:border-primary focus:outline-none";
@@ -166,7 +167,7 @@ export default function Login() {
                   </div>
                   <fieldset>
                     <legend className={label}>{L.roleLabel}</legend>
-                    <div className="grid gap-2.5 sm:grid-cols-3">
+                    <div className="grid gap-2.5 sm:grid-cols-2">
                       {SELF_SERVICE_ROLES.map((r) => {
                         const Icon = roleIcons[r];
                         const selected = role === r;

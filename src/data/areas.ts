@@ -30,7 +30,7 @@ export const AREAS: Record<string, { lat: number; lng: number }> = {
 
 export const AREA_NAMES = Object.keys(AREAS).sort();
 
-export const VENUE_TYPES = ["restaurant", "hotel", "cloud_kitchen", "bakery", "cafe", "catering", "supermarket"] as const;
+export const VENUE_TYPES = ["restaurant", "hotel", "cloud_kitchen", "bakery", "cafe", "catering", "supermarket", "individual"] as const;
 
 export const TRANSPORTS = ["car", "van", "scooter", "bike", "on_foot"] as const;
 /** [max radius km, max portions per trip] */
