@@ -935,7 +935,7 @@ const en = {
     history: "Earlier proposals", historyLine: "{portions} portions, {items} items",
     status: { approved: "Approved", declined: "Declined", expired: "Expired" } as Record<string, string>, seeBatches: "See My batches",
     errors: {
-      wrong_state: "This proposal was already decided. Refreshing.", expired: "The safe window for this food has closed, so the proposal expired.",
+      wrong_state: "This proposal was already decided. Refreshing.", expired: "The safe window for this food is too short to collect it. Untick the item that expires first, or send new data so the agent looks again.",
       forbidden: "Only a restaurant account can approve proposals.", not_found: "Proposal not found.", unauthorized: "Please sign in again.",
       setup: "The database is missing a setup step. Run supabase/16_roles.sql and then 17_connect.sql.", network: "Could not reach the server.",
       upstream: "That did not work. Please try again.", attest_required: "Please confirm that you have checked the food.",
@@ -1974,7 +1974,7 @@ const ar: Dict = {
     history: "اقتراحات سابقة", historyLine: "{portions} حصة، {items} أصناف",
     status: { approved: "تمت الموافقة", declined: "مرفوض", expired: "منتهٍ" }, seeBatches: "عرض دفعاتي",
     errors: {
-      wrong_state: "سبق أن حُسم هذا الاقتراح. جارٍ التحديث.", expired: "انتهت مدة الأمان لهذا الطعام، فانتهى الاقتراح.",
+      wrong_state: "سبق أن حُسم هذا الاقتراح. جارٍ التحديث.", expired: "مدة الأمان لهذا الطعام أقصر من أن تكفي لاستلامه. ألغِ تحديد الصنف الذي ينتهي أولًا، أو أرسل بيانات جديدة ليعيد الوكيل النظر.",
       forbidden: "الموافقة على الاقتراحات متاحة لحساب المطعم فقط.", not_found: "لم يُعثر على الاقتراح.", unauthorized: "يرجى تسجيل الدخول مجددًا.",
       setup: "تنقص قاعدة البيانات خطوة إعداد. شغّل supabase/16_roles.sql ثم 17_connect.sql.", network: "تعذّر الوصول إلى الخادم.",
       upstream: "لم تنجح العملية. حاول مرة أخرى.", attest_required: "يرجى تأكيد أنك فحصت الطعام.",
