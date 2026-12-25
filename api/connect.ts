@@ -218,6 +218,8 @@ export type Candidate = {
 };
 export type Skipped = { name: string; code: string; params?: Record<string, number | string> };
 const NEEDS_PREP = new Set(["cooked_chilled", "sandwiches_salads", "dairy_desserts"]);
+/** The safety check starts the clock at preparation only for these foods (same list as api/screen-batch.ts). */
+const PREP_CLOCK = new Set(["cooked_chilled", "sandwiches_salads", "dairy_desserts", "bakery_ambient"]);
 
 /** Closing time as a moment: "23:00" today in Dubai; a small hour such as 01:00 means after midnight. */
 export function closingMs(closesAt: string, nowMs: number): number {
@@ -259,8 +261,11 @@ export function detectSurplus(
     const surplus = Math.floor(Math.max(0, remaining - expected * RESERVE));
     if (surplus < 1) { skipped.push({ name: it.name, code: "nothing_extra", params: { remaining: Math.round(remaining), expected: Math.round(expected) } }); continue; }
 
-    const hours = it.shelfLife ?? Number(def.max_safe_hours ?? 4);
-    const startMs = it.preparedAtMs ?? o.nowMs;
+    // A kitchen can shorten the safe window, never extend it beyond the rule.
+    const limit = Number(def.max_safe_hours ?? 4);
+    const hours = it.shelfLife !== null ? Math.min(it.shelfLife, limit) : limit;
+    // The safety check starts the clock at preparation only for some foods, so the proposal does the same.
+    const startMs = PREP_CLOCK.has(cat) && it.preparedAtMs !== null ? it.preparedAtMs : o.nowMs;
     const safeUntilMs = startMs + hours * HOUR;
     const minutesLeft = Math.floor((safeUntilMs - o.nowMs) / 60000);
     if (minutesLeft < MIN_LEAD_MIN) { skipped.push({ name: it.name, code: "too_late", params: { minutes: Math.max(0, minutesLeft) } }); continue; }
@@ -438,7 +443,7 @@ export default async function handler(req: Req, res: Res) {
       }
       if (body.decision !== "approve") return fail(res, 400, "bad_request", "decision must be approve or decline.");
 
-      if (proposal.safe_until && new Date(proposal.safe_until).getTime() < nowMs + 30 * 60000) {
+      if (proposal.safe_until && new Date(proposal.safe_until).getTime() < nowMs + 50 * 60000) {
         await db.patch(`surplus_proposals?id=eq.${proposalId}&status=eq.pending`, { status: "expired" });
         return fail(res, 409, "expired", "The safe window for this food has closed, so the proposal expired.");
       }
@@ -461,14 +466,25 @@ export default async function handler(req: Req, res: Res) {
       const allergens = (Array.isArray(body.allergens) ? body.allergens : []).filter((a: unknown) => typeof a === "string" && ALLERGENS.includes(a)) as string[];
       const pickupMin = Number.isInteger(Number(body.pickupMinutes)) ? Math.min(720, Math.max(30, Number(body.pickupMinutes))) : 120;
 
-      const preps = picked.map((p) => p.item.preparedAt).filter((x): x is string => !!x).sort();
       const total = picked.reduce((s, p) => s + p.portions, 0);
+      // The safety check gives a whole batch ONE preparation time. Choose it so the batch's safe window ends when the
+      // first chosen item's does, which is the time the staff member was shown. (Using the oldest item's own time would
+      // wrongly apply that age to the fresher ones.)
+      const earliestExpiry = Math.min(...picked.map((p) => new Date(p.item.safeUntil).getTime()));
+      if (earliestExpiry < nowMs + 50 * 60000) return fail(res, 409, "expired", "The safe window for the chosen food is too short to collect it.");
+      const clockItems = picked.filter((p) => PREP_CLOCK.has(p.item.category));
+      let preparedAt: string | null = null;
+      if (clockItems.length > 0) {
+        const shortest = Math.min(...clockItems.map((p) => Number(rules.categories?.[p.item.category]?.max_safe_hours ?? 4)));
+        preparedAt = new Date(Math.min(nowMs, earliestExpiry - shortest * HOUR)).toISOString();
+      }
+      const pickupUntilMs = Math.min(nowMs + pickupMin * 60000, Math.max(nowMs + 30 * 60000, earliestExpiry - 45 * 60000));
       const batchId = crypto.randomUUID();
       await db.post("batches", {
-        id: batchId, restaurant_id: rid, status: "draft", submitted_at: now.toISOString(), prepared_at: preps[0] ?? null,
+        id: batchId, restaurant_id: rid, status: "draft", submitted_at: now.toISOString(), prepared_at: preparedAt,
         stored_temp_c: chilled ? tempC : null, storage: chilled ? "chilled" : "ambient", est_portions: total, allergens,
         notes: `Proposed by the agent from kitchen data (${proposal.source}) and approved by staff.${note ? " " + note : ""}`.slice(0, 500),
-        pickup_from: now.toISOString(), pickup_until: new Date(nowMs + pickupMin * 60000).toISOString(), review_requested: false, is_sample: false,
+        pickup_from: now.toISOString(), pickup_until: new Date(pickupUntilMs).toISOString(), review_requested: false, is_sample: false,
       });
       await db.post("batch_items", picked.map((p) => ({ batch_id: batchId, name: p.item.name, category: p.item.category, portions: p.portions, storage: p.item.storage, allergens, is_sample: false })));
       await db.post("agent_events", [
