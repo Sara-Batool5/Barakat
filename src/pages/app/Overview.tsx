@@ -4,7 +4,6 @@ import { useLang } from "../../i18n/LanguageContext";
 import { DemoFridgePicker, DemoVolunteerPicker } from "../../components/DemoPickers";
 import { IncomingDeliveries } from "../../components/IncomingDeliveries";
 import { DemoControls } from "../../components/DemoControls";
-import { ShareQr } from "../../components/ShareQr";
 import { useDemoMode } from "../../data/useDemoMode";
 import { Dashboard } from "../Dashboard";
 import { useLinkedRecord } from "./useLinkedRecord";
@@ -94,7 +93,6 @@ function OverviewBody() {
       )}
 
       {role === "coordinator" && <DemoControls />}
-      {role === "coordinator" && <ShareQr />}
 
       {role === "volunteer" && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[14px] border-[1.5px] border-primary bg-white p-5">
